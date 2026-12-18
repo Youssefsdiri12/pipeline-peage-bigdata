@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Odoo toll - PostgreSQL",
+      "Group": "Projet peage",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "toll",
+      "Username": "odoo",
+      "SSLMode": "prefer",
+      "Comment": "Base toll du module de peage"
+    }
+  }
+}

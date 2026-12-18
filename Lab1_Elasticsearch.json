@@ -1,0 +1,497 @@
+{
+  "metadata": {
+    "title": "Lab dynamique Elasticsearch — Opération EcoMarket",
+    "module": "Frameworks Big Data",
+    "chapter": "Chapitre 1 — Elasticsearch",
+    "level": "3e année ingénieur en informatique",
+    "academic_year": "2026-2027",
+    "duration_minutes": 180,
+    "team_size": "2 à 3 étudiants",
+    "score_total": 20,
+    "xp_total": 1000,
+    "mode": "Escape Lab guidé, défis, incidents et correction",
+    "version": "4.3 — toutes les requêtes guidées complétées"
+  },
+  "scenario": {
+    "company": "EcoMarket",
+    "mission": "Remettre en service une recherche catalogue lente et peu pertinente avant une campagne commerciale.",
+    "roles": [
+      "Architecte Elasticsearch",
+      "Data Engineer",
+      "Analyste qualité et performance"
+    ],
+    "final_decision": "Présenter une recherche fonctionnelle, un diagnostic du cluster et une architecture sobre."
+  },
+  "game_mechanics": {
+    "progressive_unlock": true,
+    "local_autosave": true,
+    "timer_minutes": 180,
+    "checkpoints": 8,
+    "badges": [
+      {
+        "id": "cluster_guardian",
+        "label": "Cluster Guardian",
+        "condition": "Mission 1 terminée"
+      },
+      {
+        "id": "mapping_master",
+        "label": "Mapping Master",
+        "condition": "Mission 2 et quiz mapping réussis"
+      },
+      {
+        "id": "search_detective",
+        "label": "Search Detective",
+        "condition": "Missions 5 et 6 terminées"
+      },
+      {
+        "id": "green_architect",
+        "label": "Green Architect",
+        "condition": "Mission 8 terminée"
+      }
+    ],
+    "penalty": "Un indice retire 10 XP à la mission concernée"
+  },
+  "prerequisites": [
+    "Docker Desktop / Docker Engine en mode Linux et Compose v2 récent",
+    "Dossier BigData_Installation_Neuve décompressé",
+    "Téléchargement des images avant les 180 minutes du lab",
+    "Notions de JSON et REST"
+  ],
+  "infrastructure": {
+    "compose_file": "docker-compose.yaml",
+    "project_name": "bigdata-neuf-2026",
+    "working_directory": "Racine du nouveau dossier extrait",
+    "elastic_version": "8.17.0",
+    "compose_profile": "lab1",
+    "services": [
+      "elasticsearch",
+      "kibana"
+    ],
+    "start_command": "docker compose --profile lab1 up -d --pull never --wait --wait-timeout 600",
+    "pull_command": "docker compose --parallel 1 --profile lab1 pull",
+    "stop_command": "docker compose --profile complet stop",
+    "status_command": "docker compose ps -a",
+    "windows_launcher": "INSTALLER_LAB1.cmd",
+    "full_environment_launcher": "INSTALLER_TOUT.cmd",
+    "data_preservation": "Volumes nommés dédiés au nouveau projet ; ne pas supprimer avec down -v."
+  },
+  "dataset": {
+    "index": "lab1-products",
+    "minimum_documents": 30,
+    "format": "NDJSON",
+    "fields": [
+      {
+        "name": "title",
+        "type": "text + sous-champ keyword"
+      },
+      {
+        "name": "description",
+        "type": "text"
+      },
+      {
+        "name": "category",
+        "type": "keyword"
+      },
+      {
+        "name": "price",
+        "type": "float"
+      },
+      {
+        "name": "stock",
+        "type": "integer"
+      },
+      {
+        "name": "rating",
+        "type": "float"
+      },
+      {
+        "name": "created_at",
+        "type": "date"
+      },
+      {
+        "name": "location",
+        "type": "geo_point"
+      }
+    ],
+    "expected_count": 30,
+    "crud_test_id": "lab-crud"
+  },
+  "missions": [
+    {
+      "id": 1,
+      "title": "Alerte cluster",
+      "duration_minutes": 20,
+      "xp": 100,
+      "brief": "Le moteur ne répond plus. Identifiez l’état réel du service.",
+      "tasks": [
+        "Démarrer le profil lab1 dans le nouveau dossier (installation préalable terminée)",
+        "Contrôler docker compose ps",
+        "Vérifier Elasticsearch et Kibana",
+        "Analyser health, nodes et shards",
+        "Expliquer green, yellow et red"
+      ],
+      "commands": [
+        "docker compose --profile lab1 up -d --pull never --wait --wait-timeout 600",
+        "docker compose ps",
+        "GET /",
+        "GET /_cluster/health?pretty",
+        "GET /_cat/nodes?v",
+        "GET /_cat/shards?v"
+      ],
+      "incident": "Le cluster mono-nœud est yellow. Est-ce une panne ? Justifiez.",
+      "hint": "Vérifiez le nombre de réplicas : une copie ne peut pas être placée sur le même nœud que son shard primaire.",
+      "evidence": "Capture de docker compose ps et diagnostic de 3 à 5 lignes"
+    },
+    {
+      "id": 2,
+      "title": "Mapping sous contrôle",
+      "duration_minutes": 25,
+      "xp": 130,
+      "brief": "Les prix et dates arrivent avec des formats incohérents.",
+      "tasks": [
+        "Créer lab1-products avec 1 shard et 0 réplica",
+        "Mapper les huit champs",
+        "Ajouter title.keyword",
+        "Provoquer et corriger une erreur de type"
+      ],
+      "commands": [
+        "PUT /lab1-products\n{\n  \"settings\": {\n    \"number_of_shards\": 1,\n    \"number_of_replicas\": 0\n  },\n  \"mappings\": {\n    \"properties\": {\n      \"title\": {\n        \"type\": \"text\",\n        \"fields\": {\n          \"keyword\": {\n            \"type\": \"keyword\"\n          }\n        }\n      },\n      \"description\": {\n        \"type\": \"text\"\n      },\n      \"category\": {\n        \"type\": \"keyword\"\n      },\n      \"price\": {\n        \"type\": \"float\"\n      },\n      \"stock\": {\n        \"type\": \"integer\"\n      },\n      \"rating\": {\n        \"type\": \"float\"\n      },\n      \"created_at\": {\n        \"type\": \"date\"\n      },\n      \"location\": {\n        \"type\": \"geo_point\"\n      }\n    }\n  }\n}",
+        "GET /lab1-products/_mapping"
+      ],
+      "incident": "Une chaîne 'vingt-neuf' est envoyée dans price. Relevez le code HTTP et expliquez le rejet.",
+      "hint": "Un mapping explicite protège la qualité et évite une inférence de type indésirable.",
+      "evidence": "mapping.json et trace avant/après correction"
+    },
+    {
+      "id": 3,
+      "title": "Import express",
+      "duration_minutes": 25,
+      "xp": 120,
+      "brief": "La campagne commence bientôt : chargez le catalogue sans masquer les erreurs.",
+      "tasks": [
+        "Indexer les documents 1, 2 et 3 avec leur corps JSON",
+        "Vérifier GET /lab1-products/_doc/1 : found=true",
+        "Importer les 30 produits du fichier avec _bulk (IDs fixes, sans doublons)",
+        "Inspecter errors et items puis vérifier count=30",
+        "Comparer les méthodes"
+      ],
+      "commands": [
+        "POST /lab1-products/_doc/1\n{\n  \"title\": \"Ordinateur portable Pro 14\",\n  \"description\": \"Portable léger pour travail et études\",\n  \"category\": \"informatique\",\n  \"price\": 2899.0,\n  \"stock\": 12,\n  \"rating\": 4.7,\n  \"created_at\": \"2026-09-01\",\n  \"location\": {\n    \"lat\": 36.8065,\n    \"lon\": 10.1815\n  }\n}",
+        "POST /lab1-products/_doc/2\n{\n  \"title\": \"Ordinateur portable Eco 15\",\n  \"description\": \"Portable économique avec écran quinze pouces\",\n  \"category\": \"informatique\",\n  \"price\": 1799.0,\n  \"stock\": 20,\n  \"rating\": 4.2,\n  \"created_at\": \"2026-09-02\",\n  \"location\": {\n    \"lat\": 36.8065,\n    \"lon\": 10.1815\n  }\n}",
+        "POST /lab1-products/_doc/3\n{\n  \"title\": \"Souris sans fil\",\n  \"description\": \"Souris silencieuse et ergonomique\",\n  \"category\": \"accessoires\",\n  \"price\": 59.9,\n  \"stock\": 85,\n  \"rating\": 4.4,\n  \"created_at\": \"2026-09-03\",\n  \"location\": {\n    \"lat\": 36.8,\n    \"lon\": 10.18\n  }\n}",
+        "GET /lab1-products/_doc/1",
+        "POST /lab1-products/_refresh",
+        "GET /lab1-products/_count"
+      ],
+      "incident": "La réponse HTTP vaut 200 mais errors vaut true. Trouvez le document fautif.",
+      "hint": "Dans Bulk, chaque opération possède son propre statut dans items.",
+      "evidence": "products.ndjson, nombre final et erreur expliquée",
+      "execution_note": "Dans Kibana Dev Tools, exécuter une requête à la fois avec son corps JSON. POST _doc nécessite le JSON du document ; GET _doc/1 ne nécessite aucun corps. Sur un index neuf, le compteur vaut 3 après les insertions puis 30 après le Bulk complet.",
+      "expected_get_result": {
+        "_index": "lab1-products",
+        "_id": "1",
+        "found": true,
+        "_source": {
+          "title": "Ordinateur portable Pro 14",
+          "description": "Portable léger pour travail et études",
+          "category": "informatique",
+          "price": 2899.0,
+          "stock": 12,
+          "rating": 4.7,
+          "created_at": "2026-09-01",
+          "location": {
+            "lat": 36.8065,
+            "lon": 10.1815
+          }
+        }
+      },
+      "bulk_terminal_command": "curl.exe -H \"Content-Type: application/x-ndjson\" -X POST \"http://localhost:9200/_bulk?refresh=true\" --data-binary \"@products.ndjson\"",
+      "troubleshooting": {
+        "400_request_body_required": "La requête POST a été envoyée sans document JSON. Copier le bloc complet et exécuter depuis la ligne POST.",
+        "404_document_not_found": "Le document 1 n’a pas encore été inséré, ou a été supprimé. Exécuter son POST complet puis recommencer GET.",
+        "404_index_not_found": "Créer lab1-products avec le mapping de la mission 2."
+      }
+    },
+    {
+      "id": 4,
+      "title": "CRUD sous pression",
+      "duration_minutes": 20,
+      "xp": 100,
+      "brief": "Un produit doit être corrigé puis retiré immédiatement.",
+      "tasks": [
+        "Créer, lire, modifier et supprimer",
+        "Comparer PUT, POST et _update",
+        "Tester un ID inexistant",
+        "Documenter les codes HTTP"
+      ],
+      "commands": [
+        "PUT /lab1-products/_doc/lab-crud\n{\n  \"title\": \"Ordinateur portable Pro 14\",\n  \"description\": \"Portable léger pour travail et études\",\n  \"category\": \"informatique\",\n  \"price\": 2899.0,\n  \"stock\": 12,\n  \"rating\": 4.7,\n  \"created_at\": \"2026-09-01\",\n  \"location\": {\n    \"lat\": 36.8065,\n    \"lon\": 10.1815\n  }\n}",
+        "GET /lab1-products/_doc/lab-crud",
+        "POST /lab1-products/_update/lab-crud\n{\n  \"doc\": {\"stock\": 10, \"price\": 2799.0}\n}",
+        "GET /lab1-products/_doc/lab-crud",
+        "DELETE /lab1-products/_doc/lab-crud",
+        "GET /lab1-products/_doc/lab-crud"
+      ],
+      "incident": "Une lecture après suppression renvoie found:false. Distinguez résultat métier et panne serveur.",
+      "hint": "Observez simultanément le code HTTP et le corps JSON.",
+      "evidence": "Journal CRUD et tableau de quatre codes HTTP"
+    },
+    {
+      "id": 5,
+      "title": "Recherche pertinente",
+      "duration_minutes": 30,
+      "xp": 150,
+      "brief": "Les clients ne trouvent pas les produits attendus.",
+      "tasks": [
+        "Comparer match et term",
+        "Filtrer price et stock avec range",
+        "Tester match_phrase, prefix et fuzzy",
+        "Choisir title ou title.keyword",
+        "Trier et limiter"
+      ],
+      "commands": [
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"match\": {\n      \"title\": \"ordinateur portable\"\n    }\n  }\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"term\": {\n      \"title\": \"Ordinateur portable Pro 14\"\n    }\n  }\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"term\": {\n      \"title.keyword\": \"Ordinateur portable Pro 14\"\n    }\n  }\n}",
+        "GET /lab1-products/_search\n{\n  \"size\": 10,\n  \"query\": {\n    \"bool\": {\n      \"filter\": [\n        {\n          \"range\": {\n            \"price\": {\n              \"lte\": 300\n            }\n          }\n        },\n        {\n          \"range\": {\n            \"stock\": {\n              \"gt\": 0\n            }\n          }\n        }\n      ]\n    }\n  },\n  \"sort\": [\n    {\n      \"price\": \"asc\"\n    }\n  ]\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"match_phrase\": {\n      \"title\": \"ordinateur portable\"\n    }\n  }\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"prefix\": {\n      \"title.keyword\": {\n        \"value\": \"Ordinateur\"\n      }\n    }\n  }\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"fuzzy\": {\n      \"title\": {\n        \"value\": \"ordinatuer\",\n        \"fuzziness\": \"AUTO\"\n      }\n    }\n  }\n}"
+      ],
+      "incident": "term sur title ne retourne rien alors que match retourne des résultats. Expliquez.",
+      "hint": "text est analysé ; keyword conserve la valeur exacte.",
+      "evidence": "Sept requêtes exécutées, résultats et comparaison match/term."
+    },
+    {
+      "id": 6,
+      "title": "Enquête sur le score",
+      "duration_minutes": 25,
+      "xp": 150,
+      "brief": "Le classement semble incohérent. Rendez-le explicable.",
+      "tasks": [
+        "Combiner must, should, must_not et filter",
+        "Comparer _score",
+        "Observer les tokens avec _analyze",
+        "Utiliser _explain sur un résultat",
+        "Relier l’observation à BM25"
+      ],
+      "commands": [
+        "POST /_analyze\n{\n  \"analyzer\": \"standard\",\n  \"text\": \"Ordinateur portable économique\"\n}",
+        "POST /lab1-products/_analyze\n{\n  \"field\": \"title\",\n  \"text\": \"Ordinateur portable économique\"\n}",
+        "GET /lab1-products/_search\n{\n  \"query\": {\n    \"bool\": {\n      \"must\": [\n        {\n          \"match\": {\n            \"title\": \"ordinateur portable\"\n          }\n        }\n      ],\n      \"should\": [\n        {\n          \"match\": {\n            \"description\": {\n              \"query\": \"économique\",\n              \"boost\": 2\n            }\n          }\n        }\n      ],\n      \"must_not\": [\n        {\n          \"term\": {\n            \"category\": \"audio\"\n          }\n        }\n      ],\n      \"filter\": [\n        {\n          \"range\": {\n            \"stock\": {\n              \"gt\": 0\n            }\n          }\n        }\n      ],\n      \"minimum_should_match\": 0\n    }\n  }\n}",
+        "GET /lab1-products/_explain/2\n{\n  \"query\": {\n    \"bool\": {\n      \"must\": [\n        {\n          \"match\": {\n            \"title\": \"ordinateur portable\"\n          }\n        }\n      ],\n      \"should\": [\n        {\n          \"match\": {\n            \"description\": {\n              \"query\": \"économique\",\n              \"boost\": 2\n            }\n          }\n        }\n      ],\n      \"must_not\": [\n        {\n          \"term\": {\n            \"category\": \"audio\"\n          }\n        }\n      ],\n      \"filter\": [\n        {\n          \"range\": {\n            \"stock\": {\n              \"gt\": 0\n            }\n          }\n        }\n      ],\n      \"minimum_should_match\": 0\n    }\n  }\n}"
+      ],
+      "incident": "Ajouter un filter réduit les résultats sans augmenter _score. Justifiez.",
+      "hint": "filter teste l’éligibilité et peut être mis en cache ; il ne contribue pas à la pertinence.",
+      "evidence": "Bool Query, tokens et explication du classement",
+      "expected_tokens": [
+        "ordinateur",
+        "portable",
+        "économique"
+      ],
+      "execution_note": "Exécuter chaque bloc séparément avec son JSON. _analyze exige text et une configuration d’analyse ; _explain exige query et un document existant (ID 2 inséré à la mission 3)."
+    },
+    {
+      "id": 7,
+      "title": "Décision métier",
+      "duration_minutes": 15,
+      "xp": 100,
+      "brief": "La direction veut une synthèse exploitable sans exporter les données.",
+      "tasks": [
+        "Agréger par catégorie",
+        "Calculer le prix moyen",
+        "Ajouter une sous-agrégation",
+        "Formuler deux constats métier"
+      ],
+      "commands": [
+        "GET /lab1-products/_search\n{\n  \"size\": 0,\n  \"aggs\": {\n    \"prix_moyen_global\": {\n      \"avg\": {\n        \"field\": \"price\"\n      }\n    },\n    \"par_categorie\": {\n      \"terms\": {\n        \"field\": \"category\",\n        \"size\": 20\n      },\n      \"aggs\": {\n        \"prix_moyen\": {\n          \"avg\": {\n            \"field\": \"price\"\n          }\n        }\n      }\n    }\n  }\n}"
+      ],
+      "incident": "Pourquoi utiliser category et non title pour un terms ?",
+      "hint": "Une agrégation terms attend des valeurs exactes, non un texte découpé en tokens.",
+      "evidence": "Requête et deux décisions argumentées"
+    },
+    {
+      "id": 8,
+      "title": "Architecture sobre",
+      "duration_minutes": 20,
+      "xp": 150,
+      "brief": "Dimensionnez une solution fiable sans surconsommer les ressources.",
+      "tasks": [
+        "Passer temporairement à 1 réplica",
+        "Expliquer yellow",
+        "Rétablir la configuration",
+        "Comparer deux architectures",
+        "Proposer shards, replicas et rétention"
+      ],
+      "commands": [
+        "PUT /lab1-products/_settings\n{\n  \"index\": {\n    \"number_of_replicas\": 1\n  }\n}",
+        "GET /_cluster/health/lab1-products?wait_for_status=yellow&timeout=10s",
+        "PUT /lab1-products/_settings\n{\n  \"index\": {\n    \"number_of_replicas\": 0\n  }\n}",
+        "GET /_cluster/health/lab1-products?wait_for_status=green&timeout=10s"
+      ],
+      "incident": "Une équipe propose 20 shards pour 30 produits. Analysez le coût et corrigez la proposition.",
+      "hint": "Chaque shard a un coût mémoire, CPU et métadonnées ; dimensionnez selon le volume et la croissance réels.",
+      "evidence": "Tableau de décision et architecture finale"
+    }
+  ],
+  "quiz": [
+    {
+      "id": 1,
+      "question": "Quel type convient à une catégorie utilisée pour filtrer et agréger ?",
+      "choices": [
+        "text",
+        "keyword",
+        "date"
+      ],
+      "correct_index": 1,
+      "explanation": "keyword conserve une valeur exacte."
+    },
+    {
+      "id": 2,
+      "question": "Pourquoi un cluster mono-nœud avec un réplica est-il yellow ?",
+      "choices": [
+        "Le primaire est perdu",
+        "Le réplica ne peut pas être placé sur le même nœud",
+        "L’index est vide"
+      ],
+      "correct_index": 1,
+      "explanation": "Les primaires sont disponibles, mais le réplica reste non alloué."
+    },
+    {
+      "id": 3,
+      "question": "Quelle clause booléenne ne contribue pas au _score ?",
+      "choices": [
+        "must",
+        "should",
+        "filter"
+      ],
+      "correct_index": 2,
+      "explanation": "filter sélectionne les documents sans calculer la pertinence."
+    },
+    {
+      "id": 4,
+      "question": "Dans une réponse Bulk, quel champ global faut-il inspecter ?",
+      "choices": [
+        "errors",
+        "took_only",
+        "acknowledged"
+      ],
+      "correct_index": 0,
+      "explanation": "errors signale un échec ; il faut ensuite lire items."
+    },
+    {
+      "id": 5,
+      "question": "Quel paramètre évite de renvoyer les documents lors d’une agrégation seule ?",
+      "choices": [
+        "size: 0",
+        "from: 0",
+        "track_total_hits: false"
+      ],
+      "correct_index": 0,
+      "explanation": "size: 0 conserve les agrégations et retire les hits."
+    }
+  ],
+  "correction": [
+    {
+      "mission_id": 1,
+      "expected": "Les services du profil elk sont démarrés. Yellow n’est pas une panne lorsque les primaires sont actifs ; sur un seul nœud, un réplica ne peut pas être placé avec son primaire. Avec 0 réplica, lab1-products devient green."
+    },
+    {
+      "mission_id": 2,
+      "expected": "title est text avec un sous-champ keyword ; category est keyword ; price et rating sont float ; stock est integer ; created_at est date ; location est geo_point. Une chaîne dans price provoque une erreur de parsing et HTTP 400."
+    },
+    {
+      "mission_id": 3,
+      "expected": "HTTP 200 ne garantit pas le succès de toutes les opérations Bulk. Vérifier errors puis chaque élément de items. Le NDJSON doit finir par un saut de ligne."
+    },
+    {
+      "mission_id": 4,
+      "expected": "Création 201, lecture 200, mise à jour 200 et suppression 200. Après suppression, 404 avec found:false représente un résultat métier attendu."
+    },
+    {
+      "mission_id": 5,
+      "expected": "match analyse le texte ; term cherche une valeur exacte. Utiliser title.keyword pour une égalité exacte. Les clauses range servent à filtrer."
+    },
+    {
+      "mission_id": 6,
+      "expected": "must et should contribuent au score ; filter et must_not non. _analyze montre les tokens et _explain détaille BM25. Avec le mapping fourni, _analyze produit ordinateur, portable, économique. La même requête bool sert pour _search et _explain/2 afin de comparer le score ; aucun score numérique fixe n’est imposé."
+    },
+    {
+      "mission_id": 7,
+      "expected": "Agrégation terms sur category, sous-agrégation avg sur price et size égal à 0 pour masquer les hits. terms.size=20 couvre les 11 catégories du jeu."
+    },
+    {
+      "mission_id": 8,
+      "expected": "Pour le lab : 1 shard et 0 réplica. Pour une production multi-nœuds : commencer avec 1 réplica. Vingt shards pour 30 produits constituent un surdimensionnement."
+    }
+  ],
+  "deliverables": [
+    {
+      "name": "Projet technique",
+      "format": "ZIP",
+      "contents": [
+        "mapping.json",
+        "products.ndjson",
+        "queries.json",
+        "version Elasticsearch et commandes utilisées"
+      ]
+    },
+    {
+      "name": "Rapport",
+      "format": "PDF",
+      "maximum_pages": 3,
+      "contents": [
+        "preuves",
+        "incident diagnostiqué",
+        "analyse BM25",
+        "architecture sobre"
+      ]
+    },
+    {
+      "name": "Bordereau dynamique",
+      "format": "JSON",
+      "contents": [
+        "identité",
+        "progression",
+        "XP",
+        "quiz",
+        "notes",
+        "temps"
+      ]
+    }
+  ],
+  "grading": [
+    {
+      "criterion": "Déploiement et diagnostic",
+      "points": 2
+    },
+    {
+      "criterion": "Mapping et qualité des données",
+      "points": 3
+    },
+    {
+      "criterion": "Bulk, CRUD et gestion des erreurs",
+      "points": 3
+    },
+    {
+      "criterion": "Query DSL et pertinence",
+      "points": 3
+    },
+    {
+      "criterion": "Bool Query, analyse et scoring BM25",
+      "points": 4
+    },
+    {
+      "criterion": "Agrégations et interprétation",
+      "points": 2
+    },
+    {
+      "criterion": "Architecture sobre",
+      "points": 2
+    },
+    {
+      "criterion": "Qualité et traçabilité",
+      "points": 1
+    }
+  ]
+}

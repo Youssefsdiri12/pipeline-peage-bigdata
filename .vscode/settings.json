@@ -1,0 +1,9 @@
+{
+  "python.terminal.executeInFileDir": false,
+  "python.terminal.activateEnvironment": true,
+  "files.encoding": "utf8",
+  "files.eol": "\r\n",
+  "terminal.integrated.cwd": "${workspaceFolder}",
+  "python.analysis.extraPaths": ["${workspaceFolder}"],
+  "notebook.output.textLineLimit": 60
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="station_tunis" model="toll.station"><field name="name">Tunis</field><field name="km">0</field></record>
+  <record id="cash_tunis" model="toll.cash"><field name="station_id" ref="station_tunis"/></record>
+  <record id="station_hammamet" model="toll.station"><field name="name">Hammamet</field><field name="km">65</field></record>
+  <record id="cash_hammamet" model="toll.cash"><field name="station_id" ref="station_hammamet"/></record>
+  <record id="station_sousse" model="toll.station"><field name="name">Sousse</field><field name="km">140</field></record>
+  <record id="cash_sousse" model="toll.cash"><field name="station_id" ref="station_sousse"/></record>
+  <record id="station_sfax" model="toll.station"><field name="name">Sfax</field><field name="km">270</field></record>
+  <record id="cash_sfax" model="toll.cash"><field name="station_id" ref="station_sfax"/></record>
+  <record id="station_gabes" model="toll.station"><field name="name">Gabes</field><field name="km">405</field></record>
+  <record id="cash_gabes" model="toll.cash"><field name="station_id" ref="station_gabes"/></record>
+  <record id="tariff_1" model="toll.tariff"><field name="category">1</field><field name="price">2.5</field></record>
+  <record id="tariff_2" model="toll.tariff"><field name="category">2</field><field name="price">4.0</field></record>
+  <record id="tariff_3" model="toll.tariff"><field name="category">3</field><field name="price">6.0</field></record>
+  <record id="tariff_4" model="toll.tariff"><field name="category">4</field><field name="price">9.0</field></record>
+  <record id="card_000001" model="toll.card"><field name="name">TN000001</field><field name="holder">Client 1</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000002" model="toll.card"><field name="name">TN000002</field><field name="holder">Client 2</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000003" model="toll.card"><field name="name">TN000003</field><field name="holder">Client 3</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000004" model="toll.card"><field name="name">TN000004</field><field name="holder">Client 4</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000005" model="toll.card"><field name="name">TN000005</field><field name="holder">Client 5</field><field name="balance">1.0</field><field name="state">active</field></record>
+  <record id="card_000006" model="toll.card"><field name="name">TN000006</field><field name="holder">Client 6</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000007" model="toll.card"><field name="name">TN000007</field><field name="holder">Client 7</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000008" model="toll.card"><field name="name">TN000008</field><field name="holder">Client 8</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000009" model="toll.card"><field name="name">TN000009</field><field name="holder">Client 9</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000010" model="toll.card"><field name="name">TN000010</field><field name="holder">Client 10</field><field name="balance">50.0</field><field name="state">blocked</field></record>
+  <record id="card_000011" model="toll.card"><field name="name">TN000011</field><field name="holder">Client 11</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000012" model="toll.card"><field name="name">TN000012</field><field name="holder">Client 12</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000013" model="toll.card"><field name="name">TN000013</field><field name="holder">Client 13</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000014" model="toll.card"><field name="name">TN000014</field><field name="holder">Client 14</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000015" model="toll.card"><field name="name">TN000015</field><field name="holder">Client 15</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000016" model="toll.card"><field name="name">TN000016</field><field name="holder">Client 16</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000017" model="toll.card"><field name="name">TN000017</field><field name="holder">Client 17</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000018" model="toll.card"><field name="name">TN000018</field><field name="holder">Client 18</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000019" model="toll.card"><field name="name">TN000019</field><field name="holder">Client 19</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000020" model="toll.card"><field name="name">TN000020</field><field name="holder">Client 20</field><field name="balance">50.0</field><field name="state">blocked</field></record>
+  <record id="card_000021" model="toll.card"><field name="name">TN000021</field><field name="holder">Client 21</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000022" model="toll.card"><field name="name">TN000022</field><field name="holder">Client 22</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000023" model="toll.card"><field name="name">TN000023</field><field name="holder">Client 23</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000024" model="toll.card"><field name="name">TN000024</field><field name="holder">Client 24</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000025" model="toll.card"><field name="name">TN000025</field><field name="holder">Client 25</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000026" model="toll.card"><field name="name">TN000026</field><field name="holder">Client 26</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000027" model="toll.card"><field name="name">TN000027</field><field name="holder">Client 27</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000028" model="toll.card"><field name="name">TN000028</field><field name="holder">Client 28</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000029" model="toll.card"><field name="name">TN000029</field><field name="holder">Client 29</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000030" model="toll.card"><field name="name">TN000030</field><field name="holder">Client 30</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000031" model="toll.card"><field name="name">TN000031</field><field name="holder">Client 31</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000032" model="toll.card"><field name="name">TN000032</field><field name="holder">Client 32</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000033" model="toll.card"><field name="name">TN000033</field><field name="holder">Client 33</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000034" model="toll.card"><field name="name">TN000034</field><field name="holder">Client 34</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000035" model="toll.card"><field name="name">TN000035</field><field name="holder">Client 35</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000036" model="toll.card"><field name="name">TN000036</field><field name="holder">Client 36</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000037" model="toll.card"><field name="name">TN000037</field><field name="holder">Client 37</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000038" model="toll.card"><field name="name">TN000038</field><field name="holder">Client 38</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000039" model="toll.card"><field name="name">TN000039</field><field name="holder">Client 39</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000040" model="toll.card"><field name="name">TN000040</field><field name="holder">Client 40</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000041" model="toll.card"><field name="name">TN000041</field><field name="holder">Client 41</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000042" model="toll.card"><field name="name">TN000042</field><field name="holder">Client 42</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000043" model="toll.card"><field name="name">TN000043</field><field name="holder">Client 43</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000044" model="toll.card"><field name="name">TN000044</field><field name="holder">Client 44</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000045" model="toll.card"><field name="name">TN000045</field><field name="holder">Client 45</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000046" model="toll.card"><field name="name">TN000046</field><field name="holder">Client 46</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000047" model="toll.card"><field name="name">TN000047</field><field name="holder">Client 47</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000048" model="toll.card"><field name="name">TN000048</field><field name="holder">Client 48</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000049" model="toll.card"><field name="name">TN000049</field><field name="holder">Client 49</field><field name="balance">50.0</field><field name="state">active</field></record>
+  <record id="card_000050" model="toll.card"><field name="name">TN000050</field><field name="holder">Client 50</field><field name="balance">50.0</field><field name="state">active</field></record>
+</odoo>

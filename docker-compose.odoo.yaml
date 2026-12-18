@@ -1,0 +1,66 @@
+name: odoo-toll
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    ports:
+      - 127.0.0.1:5433:5432
+    volumes:
+      - odoo-db:/var/lib/postgresql/data
+    networks:
+      - bigdata
+    restart: unless-stopped
+  odoo:
+    image: odoo:17.0
+    depends_on:
+      - db
+    ports:
+      - 127.0.0.1:8069:8069
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - bigdata
+    restart: unless-stopped
+  pgadmin:
+    image: dpage/pgadmin4:8
+    depends_on:
+      - db
+    ports:
+      - 127.0.0.1:5050:80
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@toll.tn
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - bigdata
+    restart: unless-stopped
+volumes:
+  odoo-db: {}
+  odoo-data: {}
+  pgadmin-data: {}
+networks:
+  bigdata:
+    external: true
+    name: bigdata-neuf-2026_default
+
+
+
+
+

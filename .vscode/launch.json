@@ -1,0 +1,52 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Consumer Odoo",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/consumer/consumer.py",
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Simulateur 20 passages",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulateur/simulateur.py",
+      "args": ["20", "0.1"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Test rejets",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulateur/test_rejets.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Test doublon",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulateur/test_doublon.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Test fraude",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/simulateur/test_fraude.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

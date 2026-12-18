@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_toll_station_operator,toll.station operator,model_toll_station,toll.group_toll_operator,1,0,0,0
+access_toll_tariff_operator,toll.tariff operator,model_toll_tariff,toll.group_toll_operator,1,0,0,0
+access_toll_card_operator,toll.card operator,model_toll_card,toll.group_toll_operator,1,1,0,0
+access_toll_recharge_operator,toll.recharge operator,model_toll_recharge,toll.group_toll_operator,1,0,1,0
+access_toll_passage_operator,toll.passage operator,model_toll_passage,toll.group_toll_operator,1,0,1,0
+access_toll_cash_operator,toll.cash operator,model_toll_cash,toll.group_toll_operator,1,0,0,0
+access_toll_alert_operator,toll.alert operator,model_toll_alert,toll.group_toll_operator,1,0,0,0
+access_toll_station_analyst,toll.station analyst,model_toll_station,toll.group_toll_analyst,1,0,0,0
+access_toll_tariff_analyst,toll.tariff analyst,model_toll_tariff,toll.group_toll_analyst,1,0,0,0
+access_toll_card_analyst,toll.card analyst,model_toll_card,toll.group_toll_analyst,1,0,0,0
+access_toll_recharge_analyst,toll.recharge analyst,model_toll_recharge,toll.group_toll_analyst,1,0,0,0
+access_toll_passage_analyst,toll.passage analyst,model_toll_passage,toll.group_toll_analyst,1,0,0,0
+access_toll_cash_analyst,toll.cash analyst,model_toll_cash,toll.group_toll_analyst,1,0,0,0
+access_toll_alert_analyst,toll.alert analyst,model_toll_alert,toll.group_toll_analyst,1,0,0,0
+access_toll_station_manager,toll.station manager,model_toll_station,toll.group_toll_manager,1,1,1,1
+access_toll_tariff_manager,toll.tariff manager,model_toll_tariff,toll.group_toll_manager,1,1,1,1
+access_toll_card_manager,toll.card manager,model_toll_card,toll.group_toll_manager,1,1,1,1
+access_toll_recharge_manager,toll.recharge manager,model_toll_recharge,toll.group_toll_manager,1,1,1,1
+access_toll_passage_manager,toll.passage manager,model_toll_passage,toll.group_toll_manager,1,1,1,1
+access_toll_cash_manager,toll.cash manager,model_toll_cash,toll.group_toll_manager,1,1,1,1
+access_toll_alert_manager,toll.alert manager,model_toll_alert,toll.group_toll_manager,1,1,1,1

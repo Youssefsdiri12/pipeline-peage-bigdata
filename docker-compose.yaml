@@ -1,0 +1,116 @@
+name: bigdata-neuf-2026
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    ports:
+      - 127.0.0.1:29092:29092
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka-kraft-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8090:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  spark-job:
+    image: jupyter/pyspark-notebook:spark-3.3.0
+    user: root
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:4040:4040
+    volumes:
+      - ./spark:/opt/spark-apps
+      - ./spark-checkpoints:/tmp/spark-checkpoints
+    environment:
+      SPARK_HOME: /usr/local/spark
+      PYTHONPATH: /usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.5-src.zip
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-toll}
+      ODOO_USER: ${ODOO_USER:-}
+      ODOO_PASSWORD: ${ODOO_PASSWORD:-}
+      KAFKA_BOOTSTRAP: kafka:9092
+      SPARK_CHECKPOINT: /tmp/spark-checkpoints
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4040/api/v1/applications || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    command:
+      - bash
+      - -lc
+      - spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.3.0 /opt/spark-apps/spark_job.py
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  ed-pyspark-jupyter:
+    image: jupyter/pyspark-notebook:spark-3.3.0
+    user: root
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8888:8888
+      - 127.0.0.1:4041:4040
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+      SPARK_HOME: /usr/local/spark
+      PYTHONPATH: /usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.5-src.zip
+      ODOO_URL: http://odoo:8069
+      ODOO_DB: ${ODOO_DB:-toll}
+      ODOO_USER: ${ODOO_USER:-}
+      ODOO_PASSWORD: ${ODOO_PASSWORD:-}
+    command:
+      - start-notebook.sh
+      - --NotebookApp.token=bigdata-lab-2026
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+volumes:
+  kafka-kraft-data: {}

@@ -1,0 +1,52 @@
+# Filebeat collecte les logs des conteneurs du pipeline de peage
+# et les envoie a Logstash, qui les indexe dans `toll-logs-*`.
+
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            equals:
+              docker.container.name: "bigdata-neuf-2026-spark-job-1"
+          config:
+            - type: container
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              fields:
+                service: spark-job
+        - condition:
+            equals:
+              docker.container.name: "odoo-toll-odoo-1"
+          config:
+            - type: container
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              fields:
+                service: odoo
+        - condition:
+            equals:
+              docker.container.name: "bigdata-neuf-2026-ed-pyspark-jupyter-1"
+          config:
+            - type: container
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              fields:
+                service: jupyter
+        - condition:
+            equals:
+              docker.container.name: "bigdata-neuf-2026-kafka-ui-1"
+          config:
+            - type: container
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              fields:
+                service: kafka-ui
+
+processors:
+  - add_host_metadata: ~
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info
+logging.to_files: false

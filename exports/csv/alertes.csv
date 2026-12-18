@@ -1,0 +1,42 @@
+id,carte,type,message,detectee_le
+1,TN000032,double_station,[71226c06] Hammamet puis Sfax (205 km) en 0 min,2026-12-04 22:05:42
+2,TN000010,blocked_card,[8953addd] Carte bloquée utilisée à Tunis,2026-12-04 22:05:42
+3,TN000020,blocked_card,[59b624a5] Carte bloquée utilisée à Gabes,2026-12-04 22:16:00
+4,TN000014,double_station,[dcabad37] Gabes puis Hammamet (340 km) en 4 min,2026-12-04 22:16:00
+5,TN000032,double_station,[d00c7079] Hammamet puis Sfax (205 km) en 0 min,2026-12-04 22:16:00
+6,TN000009,double_station,[b4584cf8] Hammamet puis Gabes (340 km) en 0 min,2026-12-04 22:16:00
+7,TN000038,double_station,[abd3032c] Gabes puis Sousse (265 km) en 0 min,2026-12-04 22:16:00
+8,TN000020,blocked_card,[2cc2cafa] Carte bloquée utilisée à Tunis,2026-12-04 22:16:00
+9,TN000020,double_station,[2cc2cafa] Gabes puis Tunis (405 km) en 0 min,2026-12-04 22:16:00
+10,TN000020,blocked_card,[37867893] Carte bloquée utilisée à Sousse,2026-12-04 22:16:01
+11,TN000020,double_station,[37867893] Tunis puis Sousse (140 km) en 0 min,2026-12-04 22:16:01
+12,TN000007,double_station,[4a6096e3] Sfax puis Gabes (135 km) en 0 min,2026-12-04 22:16:01
+13,TN000022,double_station,[53730243] Gabes puis Sousse (265 km) en 0 min,2026-12-04 22:16:01
+14,TN000022,double_station,[67ad99c5] Sousse puis Tunis (140 km) en 0 min,2026-12-04 22:16:01
+15,TN000034,double_station,[93930382] Hammamet puis Sfax (205 km) en 0 min,2026-12-04 22:16:01
+16,TN000009,double_station,[26e06b83] Gabes puis Tunis (405 km) en 0 min,2026-12-04 22:16:01
+17,TN000048,double_station,[a7e4430b] Sfax puis Hammamet (205 km) en 0 min,2026-12-04 22:16:01
+18,TN000050,double_station,[a7cebd1a] Gabes puis Tunis (405 km) en 0 min,2026-12-04 22:16:01
+19,TN000034,double_station,[f155e469] Sfax puis Sousse (130 km) en 0 min,2026-12-04 22:16:01
+20,TN000022,double_station,[3870e847] Tunis puis Sfax (270 km) en 0 min,2026-12-04 22:16:01
+21,TN000040,double_station,[40ff9f27] Hammamet puis Sfax (205 km) en 0 min,2026-12-04 22:16:01
+22,TN000005,double_station,[147123f4] Tunis puis Gabes (405 km) en 4 min,2026-12-04 22:16:01
+23,TN000022,double_station,[bdc525a5] Sfax puis Sousse (130 km) en 0 min,2026-12-04 22:16:02
+24,TN000007,double_station,[f4372791] Gabes puis Tunis (405 km) en 0 min,2026-12-04 22:16:02
+25,TN000003,double_station,[81552f5c] Hammamet puis Gabes (340 km) en 0 min,2026-12-04 22:16:02
+26,TN000005,double_station,[1a2f48ea] Gabes puis Sousse (265 km) en 0 min,2026-12-04 22:16:02
+27,TN000007,double_station,[efa3f0b2] Tunis puis Sousse (140 km) en 0 min,2026-12-04 22:16:02
+28,TN000044,double_station,[f602c9f4] Sfax puis Sousse (130 km) en 0 min,2026-12-04 22:16:02
+29,TN000005,double_station,[62440706] Sousse puis Tunis (140 km) en 0 min,2026-12-04 22:16:02
+30,TN000036,double_station,[db2bc183] Gabes puis Sfax (135 km) en 0 min,2026-12-04 22:16:02
+31,TN000005,double_station,[90287556] Tunis puis Gabes (405 km) en 0 min,2026-12-04 22:16:02
+32,TN000028,double_station,[5fe0d465] Gabes puis Sfax (135 km) en 4 min,2026-12-04 22:16:02
+33,TN000036,double_station,[c84585a2] Sfax puis Hammamet (205 km) en 0 min,2026-12-04 22:16:02
+34,TN000040,double_station,[71b2e1c7] Sfax puis Tunis (270 km) en 1 min,2026-12-04 22:16:02
+35,TN000003,double_station,[f1b0ad55] Tunis puis Sfax (270 km) en 5 min,2026-12-04 22:22:05
+36,TN000010,blocked_card,[0bcc3e6c] Carte bloquée utilisée à Sousse,2026-12-04 22:22:05
+37,TN000003,double_station,[a824c6aa] Sfax puis Tunis (270 km) en 6 min,2026-12-04 22:33:22
+38,TN000003,double_station,[9fc64627] Tunis puis Sfax (270 km) en 5 min,2026-12-04 22:33:22
+39,TN000010,blocked_card,[72e71f81] Carte bloquée utilisée à Sousse,2026-12-04 22:33:22
+40,TN000003,double_station,[aa827ece] Gabes puis Tunis (405 km) en 6 min,2026-12-04 22:37:50
+41,TN000010,double_station,[0bcc3e6c] Tunis puis Sousse (140 km) en 16 min,2026-12-04 22:37:51

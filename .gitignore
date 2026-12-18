@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+notebooks/.ipynb_checkpoints/
+spark-checkpoints/
+backups/*.dump
+backups/*.sql
+~$*
+# Fichiers de travail pour la soutenance (conserves en local uniquement)
+PRESENTATION_BIGDATA.pptx
+scripts/build_presentation_bigdata.py
+PRESENTATION_RESUME.md
+RAPPORT_PROJET.md

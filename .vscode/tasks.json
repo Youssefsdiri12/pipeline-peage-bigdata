@@ -1,0 +1,193 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker: démarrer Kafka/Spark",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.yaml up -d --wait --wait-timeout 600",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: démarrer Odoo",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.odoo.yaml up -d --wait --wait-timeout 600",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: démarrer les services",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Docker: démarrer Kafka/Spark", "Docker: démarrer Odoo", "ELK: démarrer Elasticsearch/Kibana"],
+      "problemMatcher": []
+    },
+    {
+      "label": "ELK: démarrer Elasticsearch/Kibana",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.elk.yaml up -d --wait --wait-timeout 600",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ELK: logs Logstash",
+      "type": "shell",
+      "command": "docker logs --tail 100 -f elk-toll-logstash-1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ELK: vérifier les index",
+      "type": "shell",
+      "command": "curl.exe -s \"http://localhost:9200/_cat/indices/toll-*?v&h=index,docs.count,store.size\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ELK: initialiser Kibana",
+      "type": "shell",
+      "command": "python scripts/kibana_setup.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir Kibana",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:5601/app/dashboards'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: état des services",
+      "type": "shell",
+      "command": "docker ps",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: logs Spark",
+      "type": "shell",
+      "command": "docker logs --tail 100 -f bigdata-neuf-2026-spark-job-1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: logs Odoo",
+      "type": "shell",
+      "command": "docker logs --tail 100 -f odoo-toll-odoo-1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Kafka: lister les topics",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-kafka-1 kafka-topics --bootstrap-server localhost:9092 --list",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Kafka: lire 5 passages",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-kafka-1 kafka-console-consumer --bootstrap-server localhost:9092 --topic toll.passages --from-beginning --max-messages 5",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir Odoo",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8069'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir Kafka UI",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8090'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir Spark UI",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:4040'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir JupyterLab",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8888/lab?token=bigdata-lab-2026'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir pgAdmin (base de données)",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:5050'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ouvrir toutes les interfaces",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8069'; Start-Process 'http://localhost:5050'; Start-Process 'http://localhost:5601/app/dashboards'; Start-Process 'http://localhost:8888/lab?token=bigdata-lab-2026'; Start-Process 'http://localhost:4040'; Start-Process 'http://localhost:8090'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Base: sauvegarder (dump)",
+      "type": "shell",
+      "command": "docker exec odoo-toll-db-1 pg_dump -U odoo -Fc -d toll -f /tmp/toll.dump; docker cp odoo-toll-db-1:/tmp/toll.dump backups/toll.dump",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Base: exporter en Excel",
+      "type": "shell",
+      "command": "python scripts/export_excel.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Base: statistiques",
+      "type": "shell",
+      "command": "docker exec odoo-toll-db-1 psql -U odoo -d toll -c \"SELECT count(*) AS passages FROM toll_passage; SELECT count(*) AS alertes FROM toll_alert; SELECT count(*) AS cartes FROM toll_card;\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Consumer",
+      "type": "shell",
+      "command": "python -u consumer/consumer.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Simulateur 20 passages",
+      "type": "shell",
+      "command": "python simulateur/simulateur.py 20 0.1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests: rejets",
+      "type": "shell",
+      "command": "python simulateur/test_rejets.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests: doublon",
+      "type": "shell",
+      "command": "python simulateur/test_doublon.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests: fraude",
+      "type": "shell",
+      "command": "python simulateur/test_fraude.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

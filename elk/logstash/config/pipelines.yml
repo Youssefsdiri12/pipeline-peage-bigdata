@@ -1,0 +1,12 @@
+# Deux pipelines separes : les donnees Odoo et les logs Docker.
+# Sans ce fichier, Logstash fusionne les deux fichiers .conf en un seul
+# pipeline et applique les filtres de logs aux documents Odoo.
+- pipeline.id: odoo
+  path.config: "/usr/share/logstash/pipeline/odoo.conf"
+  pipeline.workers: 1
+  pipeline.batch.size: 250
+
+- pipeline.id: logs
+  path.config: "/usr/share/logstash/pipeline/logs.conf"
+  pipeline.workers: 1
+  pipeline.batch.size: 125

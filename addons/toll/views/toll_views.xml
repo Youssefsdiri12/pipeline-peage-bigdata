@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_passage_tree" model="ir.ui.view">
+    <field name="name">toll.passage.tree</field>
+    <field name="model">toll.passage</field>
+    <field name="arch" type="xml">
+      <tree decoration-danger="state == 'rejected'">
+        <field name="timestamp"/>
+        <field name="station_id"/>
+        <field name="lane"/>
+        <field name="passage_type"/>
+        <field name="card_id"/>
+        <field name="category"/>
+        <field name="amount" sum="Total"/>
+        <field name="state"/>
+        <field name="reject_reason"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_passage_form" model="ir.ui.view">
+    <field name="name">toll.passage.form</field>
+    <field name="model">toll.passage</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <group>
+              <field name="passage_id"/>
+              <field name="timestamp"/>
+              <field name="station_id"/>
+              <field name="lane"/>
+            </group>
+            <group>
+              <field name="passage_type"/>
+              <field name="card_id"/>
+              <field name="category"/>
+              <field name="amount"/>
+              <field name="state"/>
+              <field name="reject_reason"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="view_passage_search" model="ir.ui.view">
+    <field name="name">toll.passage.search</field>
+    <field name="model">toll.passage</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="passage_id"/>
+        <field name="card_id"/>
+        <field name="station_id"/>
+        <filter name="rejected" string="Rejetés" domain="[('state','=','rejected')]"/>
+        <filter name="telepeage" string="Télépéage" domain="[('passage_type','=','telepeage')]"/>
+        <filter name="cabine" string="Cabine" domain="[('passage_type','=','cabine')]"/>
+        <group expand="0" string="Regrouper par">
+          <filter name="g_station" string="Gare" context="{'group_by': 'station_id'}"/>
+          <filter name="g_hour" string="Heure" context="{'group_by': 'hour'}"/>
+          <filter name="g_type" string="Type" context="{'group_by': 'passage_type'}"/>
+          <filter name="g_state" string="État" context="{'group_by': 'state'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="view_passage_pivot" model="ir.ui.view">
+    <field name="name">toll.passage.pivot</field>
+    <field name="model">toll.passage</field>
+    <field name="arch" type="xml">
+      <pivot string="Trafic et recettes">
+        <field name="station_id" type="row"/>
+        <field name="hour" type="col"/>
+        <field name="amount" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+  <record id="view_passage_graph" model="ir.ui.view">
+    <field name="name">toll.passage.graph</field>
+    <field name="model">toll.passage</field>
+    <field name="arch" type="xml">
+      <graph string="Recettes par gare" type="bar">
+        <field name="station_id"/>
+        <field name="amount" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_card_tree" model="ir.ui.view">
+    <field name="name">toll.card.tree</field>
+    <field name="model">toll.card</field>
+    <field name="arch" type="xml">
+      <tree decoration-danger="state == 'blocked'">
+        <field name="name"/>
+        <field name="holder"/>
+        <field name="balance"/>
+        <field name="state"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_card_form" model="ir.ui.view">
+    <field name="name">toll.card.form</field>
+    <field name="model">toll.card</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_block" type="object" string="Bloquer" invisible="state == 'blocked'"/>
+          <button name="action_unblock" type="object" string="Débloquer" invisible="state == 'active'"/>
+          <field name="state" widget="statusbar"/>
+        </header>
+        <sheet>
+          <group>
+            <field name="name"/>
+            <field name="holder"/>
+            <field name="balance"/>
+          </group>
+          <notebook>
+            <page string="Recharges"><field name="recharge_ids"/></page>
+            <page string="Passages"><field name="passage_ids"/></page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_recharge_tree" model="ir.ui.view">
+    <field name="name">toll.recharge.tree</field>
+    <field name="model">toll.recharge</field>
+    <field name="arch" type="xml">
+      <tree editable="bottom">
+        <field name="date"/>
+        <field name="card_id"/>
+        <field name="amount"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_cash_tree" model="ir.ui.view">
+    <field name="name">toll.cash.tree</field>
+    <field name="model">toll.cash</field>
+    <field name="arch" type="xml">
+      <tree>
+        <field name="name"/>
+        <field name="station_id"/>
+        <field name="total"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_alert_tree" model="ir.ui.view">
+    <field name="name">toll.alert.tree</field>
+    <field name="model">toll.alert</field>
+    <field name="arch" type="xml">
+      <tree decoration-danger="alert_type == 'double_station'">
+        <field name="detected_at"/>
+        <field name="card_number"/>
+        <field name="alert_type"/>
+        <field name="message"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_station_tree" model="ir.ui.view">
+    <field name="name">toll.station.tree</field>
+    <field name="model">toll.station</field>
+    <field name="arch" type="xml">
+      <tree editable="bottom">
+        <field name="name"/>
+        <field name="km"/>
+      </tree>
+    </field>
+  </record>
+  <record id="view_tariff_tree" model="ir.ui.view">
+    <field name="name">toll.tariff.tree</field>
+    <field name="model">toll.tariff</field>
+    <field name="arch" type="xml">
+      <tree editable="bottom">
+        <field name="category"/>
+        <field name="price"/>
+      </tree>
+    </field>
+  </record>
+</odoo>

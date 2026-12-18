@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_passage" model="ir.actions.act_window">
+    <field name="name">Passages</field>
+    <field name="res_model">toll.passage</field>
+    <field name="view_mode">tree,form,pivot,graph</field>
+  </record>
+  <record id="action_passage_report" model="ir.actions.act_window">
+    <field name="name">Trafic et recettes</field>
+    <field name="res_model">toll.passage</field>
+    <field name="view_mode">pivot,graph,tree</field>
+  </record>
+  <record id="action_card" model="ir.actions.act_window">
+    <field name="name">Cartes</field>
+    <field name="res_model">toll.card</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <record id="action_recharge" model="ir.actions.act_window">
+    <field name="name">Recharges</field>
+    <field name="res_model">toll.recharge</field>
+    <field name="view_mode">tree</field>
+  </record>
+  <record id="action_cash" model="ir.actions.act_window">
+    <field name="name">Caisses espèces</field>
+    <field name="res_model">toll.cash</field>
+    <field name="view_mode">tree</field>
+  </record>
+  <record id="action_alert" model="ir.actions.act_window">
+    <field name="name">Alertes de fraude</field>
+    <field name="res_model">toll.alert</field>
+    <field name="view_mode">tree</field>
+  </record>
+  <record id="action_station" model="ir.actions.act_window">
+    <field name="name">Gares</field>
+    <field name="res_model">toll.station</field>
+    <field name="view_mode">tree</field>
+  </record>
+  <record id="action_tariff" model="ir.actions.act_window">
+    <field name="name">Tarifs</field>
+    <field name="res_model">toll.tariff</field>
+    <field name="view_mode">tree</field>
+  </record>
+
+  <menuitem id="menu_toll_root" name="Péage" sequence="10"/>
+  <menuitem id="menu_toll_passage" name="Passages" parent="menu_toll_root" action="action_passage" sequence="10"/>
+  <menuitem id="menu_toll_card" name="Cartes" parent="menu_toll_root" action="action_card" sequence="20"/>
+  <menuitem id="menu_toll_recharge" name="Recharges" parent="menu_toll_root" action="action_recharge" sequence="30"/>
+  <menuitem id="menu_toll_cash" name="Caisses espèces" parent="menu_toll_root" action="action_cash" sequence="40"/>
+  <menuitem id="menu_toll_alert" name="Alertes de fraude" parent="menu_toll_root" action="action_alert" sequence="50"/>
+  <menuitem id="menu_toll_report" name="Rapports" parent="menu_toll_root" action="action_passage_report" sequence="60"/>
+  <menuitem id="menu_toll_config" name="Configuration" parent="menu_toll_root" sequence="90"/>
+  <menuitem id="menu_toll_station" name="Gares" parent="menu_toll_config" action="action_station" sequence="10"/>
+  <menuitem id="menu_toll_tariff" name="Tarifs" parent="menu_toll_config" action="action_tariff" sequence="20"/>
+</odoo>
