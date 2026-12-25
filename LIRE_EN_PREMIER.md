@@ -1,6 +1,6 @@
 # Projet de péage — démarrage et démonstration
 
-Ce guide concerne les deux cahiers des charges liés : le module Odoo `toll` et le pipeline Kafka + Spark Streaming. La pile ELK fournie en complément indexe les données Odoo et centralise les logs pour Kibana (voir `ELK.md`).
+Ce guide concerne les deux cahiers des charges liés : le module Odoo `toll` et le pipeline Kafka + Spark Streaming. La pile ELK fournie en complément indexe les données Odoo et centralise les logs pour Kibana (voir `ELK.md`). Cassandra est une base NoSQL analytique complémentaire, alimentée par Spark (voir `CASSANDRA.md`).
 
 ## 1. Préparer
 
@@ -20,7 +20,7 @@ py -m pip install -r requirements.txt
 
 ## 2. Démarrer les services
 
-Double-cliquer sur `INSTALLER_TOUT.cmd`. Le lanceur utilise les deux fichiers Compose pour mettre les services sur le même réseau : PostgreSQL, Odoo, Kafka, Kafka UI, le job Spark et Jupyter/Spark. Au premier lancement, Docker télécharge les images; cela peut prendre plusieurs minutes.
+Double-cliquer sur `INSTALLER_TOUT.cmd`. Le lanceur utilise les fichiers Compose pour mettre les services sur le même réseau : PostgreSQL, Odoo, Kafka, Kafka UI, Cassandra, le job Spark et Jupyter/Spark. Au premier lancement, Docker télécharge les images; cela peut prendre plusieurs minutes. Cassandra fait partie de `docker-compose.yaml` : le service `cassandra-init` crée automatiquement le keyspace `peage` et ses tables avant le démarrage du job Spark.
 
 Le lancement manuel équivalent, depuis le dossier du projet, se fait en deux commandes. Il faut démarrer Kafka, le job Spark et Jupyter avant Odoo pour que le réseau externe soit créé :
 
@@ -46,6 +46,8 @@ Accès locaux :
 | Spark UI du notebook | http://localhost:4041 — quand le notebook tourne |
 | Kafka depuis Windows | `localhost:29092` |
 | Kafka depuis Odoo/Jupyter | `kafka:9092` |
+| Cassandra depuis Windows | `127.0.0.1:9042` |
+| Cassandra depuis les conteneurs | `cassandra:9042` |
 
 ## 3. Préparer Odoo
 
@@ -84,11 +86,26 @@ py simulateur/simulateur.py 20 0.1
 
 Le simulateur affiche le débit d'envoi; le consumer affiche le débit et la latence moyenne par lots de 20 passages. Les résultats des passages sont visibles dans Odoo, et les topics dans Kafka UI.
 
-Le job Spark `spark/spark_job.py` démarre automatiquement avec le service `spark-job`. Il lit `toll.passages`, affiche le trafic par gare et par heure dans ses logs et crée les alertes dans Odoo. Son état est visible sur http://localhost:4040 et dans les logs :
+Le job Spark `spark/spark_job.py` démarre automatiquement avec le service `spark-job`. Il lit `toll.passages`, journalise le trafic par gare et par heure, crée les alertes dans Odoo et historise les passages, le trafic agrégé et les alertes dans Cassandra (`peage.passages_par_gare`, `peage.trafic_horaire`, `peage.alertes_par_carte`). Son état est visible sur http://localhost:4040 et dans les logs :
 
 ```powershell
 docker logs -f bigdata-neuf-2026-spark-job-1
 ```
+
+Vérifier Cassandra :
+
+```powershell
+docker exec bigdata-neuf-2026-cassandra-1 nodetool status
+docker exec bigdata-neuf-2026-cassandra-1 cqlsh -e "SELECT count(*) FROM peage.passages_par_gare; SELECT count(*) FROM peage.trafic_horaire; SELECT count(*) FROM peage.alertes_par_carte;"
+```
+
+Pour historiser les données Odoo antérieures à l'ajout de Cassandra, lancer une fois le backfill (idempotent) :
+
+```powershell
+docker exec bigdata-neuf-2026-spark-job-1 spark-submit --packages com.datastax.spark:spark-cassandra-connector_2.12:3.3.0 /opt/spark-apps/cassandra_backfill.py
+```
+
+Détails dans `CASSANDRA.md`.
 
 Le notebook `Spark_Streaming_Peage.ipynb` reste disponible dans JupyterLab pour une démonstration interactive. Dans ce cas, son Spark UI est sur http://localhost:4041.
 
@@ -124,6 +141,11 @@ Installer l'extension **Python** (Microsoft) si elle n'est pas déjà présente.
 | `ELK: initialiser Kibana` | Crée les vues de données et les tableaux de bord |
 | `ELK: vérifier les index` | Affiche le nombre de documents indexés par table |
 | `ELK: logs Logstash` | Suit l'indexation des données Odoo et des logs |
+| `Cassandra: état du cluster` | Affiche `nodetool status` (nœud `UN` = prêt) |
+| `Cassandra: lister les tables` | Montre les tables du keyspace `peage` |
+| `Cassandra: compter les données` | Compte passages, agrégats horaires et alertes dans Cassandra |
+| `Cassandra: backfill depuis Odoo` | Historise une fois les données Odoo existantes dans Cassandra |
+| `Cassandra: logs` | Suit les logs du conteneur Cassandra |
 | `Ouvrir Odoo` / `Ouvrir Kibana` / `Ouvrir Kafka UI` / `Ouvrir Spark UI` / `Ouvrir JupyterLab` | Ouvre l'interface dans le navigateur |
 
 ### Lancer et déboguer le code Python
@@ -147,7 +169,8 @@ Ordre conseillé pour une démonstration :
 3. `Ctrl+F5` sur `Simulateur 20 passages` ;
 4. `Ctrl+F5` sur `Test rejets`, puis `Test doublon`, puis `Test fraude` ;
 5. vérifier Odoo, Kafka UI et Spark UI ;
-6. ouvrir Kibana : les dashboards **Péage - Vue d'ensemble** et **Péage - Supervision des logs** reflètent les données indexées (rafraîchies toutes les deux minutes).
+6. ouvrir Kibana : les dashboards **Péage - Vue d'ensemble** et **Péage - Supervision des logs** reflètent les données indexées (rafraîchies toutes les deux minutes) ;
+7. vérifier Cassandra : tâche `Cassandra: compter les données` ou `cqlsh` (les nouveaux passages y sont écrits par Spark en quelques secondes).
 
 Le job Spark tourne dans Docker : pour le modifier, éditer `spark/spark_job.py` puis relancer le service.
 

@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 if not "%~1"=="" goto invalid_target
-echo Demarrage du projet Peage : Kafka, Spark, PostgreSQL, Odoo et ELK.
+echo Demarrage du projet Peage : Kafka, Spark, Cassandra, PostgreSQL, Odoo et ELK.
 docker info >nul 2>&1
 if errorlevel 1 goto docker_error
 docker compose version
@@ -28,6 +28,7 @@ echo Odoo : http://localhost:8069
 echo Kibana : http://localhost:5601
 echo Elasticsearch : http://localhost:9200
 echo Kafka UI : http://localhost:8090
+echo Cassandra : 127.0.0.1:9042 (cqlsh dans le conteneur bigdata-neuf-2026-cassandra-1)
 echo Spark UI (job continu) : http://localhost:4040
 echo JupyterLab : http://localhost:8888
 echo Spark UI (notebook) : http://localhost:4041

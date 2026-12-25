@@ -46,12 +46,54 @@ services:
         max-file: "3"
     restart: unless-stopped
 
+  cassandra:
+    image: cassandra:4.1
+    ports:
+      - 127.0.0.1:9042:9042
+    environment:
+      CASSANDRA_CLUSTER_NAME: peage-cluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_RACK: rack1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 100M
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status | grep -q '^UN'"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 90s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  cassandra-init:
+    image: cassandra:4.1
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    environment:
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: "9042"
+    volumes:
+      - ./cassandra/init.cql:/schema/init.cql:ro
+      - ./cassandra/init.sh:/schema/init.sh:ro
+    entrypoint: ["bash", "/schema/init.sh"]
+    restart: "no"
+
   spark-job:
     image: jupyter/pyspark-notebook:spark-3.3.0
     user: root
     depends_on:
       kafka:
         condition: service_healthy
+      cassandra-init:
+        condition: service_completed_successfully
     ports:
       - 127.0.0.1:4040:4040
     volumes:
@@ -66,6 +108,9 @@ services:
       ODOO_PASSWORD: ${ODOO_PASSWORD:-}
       KAFKA_BOOTSTRAP: kafka:9092
       SPARK_CHECKPOINT: /tmp/spark-checkpoints
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: "9042"
+      CASSANDRA_KEYSPACE: peage
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4040/api/v1/applications || exit 1"]
       interval: 30s
@@ -75,7 +120,7 @@ services:
     command:
       - bash
       - -lc
-      - spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.3.0 /opt/spark-apps/spark_job.py
+      - spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.3.0,com.datastax.spark:spark-cassandra-connector_2.12:3.3.0 /opt/spark-apps/spark_job.py
     logging:
       driver: json-file
       options:
@@ -114,3 +159,4 @@ services:
 
 volumes:
   kafka-kraft-data: {}
+  cassandra-data: {}

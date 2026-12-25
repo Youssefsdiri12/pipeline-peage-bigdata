@@ -78,6 +78,41 @@
       "problemMatcher": []
     },
     {
+      "label": "Cassandra: état du cluster",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-cassandra-1 nodetool status",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cassandra: lister les tables",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-cassandra-1 cqlsh -e \"DESCRIBE TABLES;\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cassandra: compter les données",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-cassandra-1 cqlsh -e \"SELECT count(*) FROM peage.passages_par_gare; SELECT count(*) FROM peage.trafic_horaire; SELECT count(*) FROM peage.alertes_par_carte;\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cassandra: backfill depuis Odoo",
+      "type": "shell",
+      "command": "docker exec bigdata-neuf-2026-spark-job-1 spark-submit --packages com.datastax.spark:spark-cassandra-connector_2.12:3.3.0 /opt/spark-apps/cassandra_backfill.py",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Cassandra: logs",
+      "type": "shell",
+      "command": "docker logs --tail 100 -f bigdata-neuf-2026-cassandra-1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
       "label": "Kafka: lister les topics",
       "type": "shell",
       "command": "docker exec bigdata-neuf-2026-kafka-1 kafka-topics --bootstrap-server localhost:9092 --list",

@@ -30,10 +30,10 @@ L'utilisateur Odoo est `sdiriyoussef@gmail.com`. Son mot de passe est celui indi
 | `toll_station` | 5 gares |
 | `toll_tariff` | 4 tarifs par catégorie |
 | `toll_card` | 50 cartes de télépéage |
-| `toll_passage` | 256 passages, dont 237 acceptés et 19 rejetés |
-| `toll_recharge` | recharges de cartes |
+| `toll_passage` | 296 passages, dont 274 acceptés et 22 rejetés (925 DT encaissés) |
+| `toll_recharge` | 1 recharge de carte |
 | `toll_cash` | 5 caisses |
-| `toll_alert` | 41 alertes de fraude |
+| `toll_alert` | 50 alertes de fraude (8 `blocked_card`, 42 `double_station`) |
 
 Les tables Odoo standard (`res_users`, `ir_*`, `mail_*`, etc.) sont également présentes : c'est une vraie base Odoo 17, pas une base isolée.
 
@@ -149,9 +149,9 @@ La pile ELK relit ces mêmes tables et les indexe dans Elasticsearch, sans jamai
 
 | Table PostgreSQL | Index Elasticsearch | Documents |
 |---|---|---|
-| `toll_passage` | `toll-passages` | 256 |
+| `toll_passage` | `toll-passages` | 296 |
 | `toll_card` | `toll-cartes` | 50 |
-| `toll_alert` | `toll-alertes` | 41 |
+| `toll_alert` | `toll-alertes` | 50 |
 | `toll_recharge` | `toll-recharges` | 1 |
 | `toll_station` | `toll-gares` | 5 |
 | `toll_tariff` | `toll-tarifs` | 4 |
@@ -164,6 +164,29 @@ curl.exe -s "http://localhost:9200/_cat/indices/toll-*?v&h=index,docs.count,stor
 ```
 
 Kibana : http://localhost:5601. Détails dans `ELK.md`.
+
+## 6 quater. Copie NoSQL Cassandra
+
+Cassandra est une base NoSQL **complémentaire** : elle ne remplace pas PostgreSQL. Odoo/PostgreSQL reste la source de vérité ; Cassandra historise les passages, le trafic horaire et les alertes pour des requêtes rapides par gare, jour et carte.
+
+| Table Cassandra (`peage`) | Contenu | Clé de partition | Lignes (après backfill) |
+|---|---|---|---|
+| `passages_par_gare` | Passages bruts | `(gare, jour)` | 296 |
+| `trafic_horaire` | Trafic agrégé par heure et par type | `(gare, jour)` | 43 |
+| `alertes_par_carte` | Alertes de fraude | `carte` | 50 |
+
+Alimentation :
+
+- **en continu** : le job Spark écrit dans Cassandra à chaque micro-lot (upsert idempotent) ;
+- **initiale** : le script `spark/cassandra_backfill.py` recopie une fois les données déjà présentes dans Odoo (tâche VS Code `Cassandra: backfill depuis Odoo`).
+
+Vérifier :
+
+```powershell
+docker exec bigdata-neuf-2026-cassandra-1 cqlsh -e "SELECT count(*) FROM peage.passages_par_gare; SELECT count(*) FROM peage.trafic_horaire; SELECT count(*) FROM peage.alertes_par_carte;"
+```
+
+Le port `9042` est exposé sur `127.0.0.1` depuis Windows. Détails dans `CASSANDRA.md`. Ne jamais lancer `docker compose -f docker-compose.yaml down -v` : cela supprime aussi le volume `cassandra-data`.
 
 ## 7. Ne pas supprimer le volume
 
