@@ -20,7 +20,7 @@ py -m pip install -r requirements.txt
 
 ## 2. Démarrer les services
 
-Double-cliquer sur `INSTALLER_TOUT.cmd`. Le lanceur utilise les fichiers Compose pour mettre les services sur le même réseau : PostgreSQL, Odoo, Kafka, Kafka UI, Cassandra, le job Spark et Jupyter/Spark. Au premier lancement, Docker télécharge les images; cela peut prendre plusieurs minutes. Cassandra fait partie de `docker-compose.yaml` : le service `cassandra-init` crée automatiquement le keyspace `peage` et ses tables avant le démarrage du job Spark.
+Double-cliquer sur `INSTALLER_TOUT.cmd`. Le lanceur utilise les fichiers Compose pour mettre les services sur le même réseau : PostgreSQL, Odoo, Kafka, Kafka UI, Cassandra, Cassandra Web, le job Spark et Jupyter/Spark. Au premier lancement, Docker télécharge les images; cela peut prendre plusieurs minutes. Cassandra fait partie de `docker-compose.yaml` : le service `cassandra-init` crée automatiquement le keyspace `peage` et ses tables avant le démarrage du job Spark.
 
 Le lancement manuel équivalent, depuis le dossier du projet, se fait en deux commandes. Il faut démarrer Kafka, le job Spark et Jupyter avant Odoo pour que le réseau externe soit créé :
 
@@ -48,6 +48,7 @@ Accès locaux :
 | Kafka depuis Odoo/Jupyter | `kafka:9092` |
 | Cassandra depuis Windows | `127.0.0.1:9042` |
 | Cassandra depuis les conteneurs | `cassandra:9042` |
+| Interface web Cassandra (lecture seule) | http://localhost:8091 |
 
 ## 3. Préparer Odoo
 
@@ -92,7 +93,7 @@ Le job Spark `spark/spark_job.py` démarre automatiquement avec le service `spar
 docker logs -f bigdata-neuf-2026-spark-job-1
 ```
 
-Vérifier Cassandra :
+Vérifier Cassandra : ouvrir l'interface web http://localhost:8091 (service `cassandra-web`, lecture seule), ou en ligne de commande :
 
 ```powershell
 docker exec bigdata-neuf-2026-cassandra-1 nodetool status
@@ -146,6 +147,7 @@ Installer l'extension **Python** (Microsoft) si elle n'est pas déjà présente.
 | `Cassandra: compter les données` | Compte passages, agrégats horaires et alertes dans Cassandra |
 | `Cassandra: backfill depuis Odoo` | Historise une fois les données Odoo existantes dans Cassandra |
 | `Cassandra: logs` | Suit les logs du conteneur Cassandra |
+| `Cassandra: ouvrir l'interface web` | Ouvre Cassandra Web (http://localhost:8091, lecture seule) |
 | `Ouvrir Odoo` / `Ouvrir Kibana` / `Ouvrir Kafka UI` / `Ouvrir Spark UI` / `Ouvrir JupyterLab` | Ouvre l'interface dans le navigateur |
 
 ### Lancer et déboguer le code Python
@@ -170,7 +172,7 @@ Ordre conseillé pour une démonstration :
 4. `Ctrl+F5` sur `Test rejets`, puis `Test doublon`, puis `Test fraude` ;
 5. vérifier Odoo, Kafka UI et Spark UI ;
 6. ouvrir Kibana : les dashboards **Péage - Vue d'ensemble** et **Péage - Supervision des logs** reflètent les données indexées (rafraîchies toutes les deux minutes) ;
-7. vérifier Cassandra : tâche `Cassandra: compter les données` ou `cqlsh` (les nouveaux passages y sont écrits par Spark en quelques secondes).
+7. vérifier Cassandra : interface web http://localhost:8091 (keyspace `peage` puis les 3 tables), tâche `Cassandra: compter les données` ou `cqlsh` (les nouveaux passages y sont écrits par Spark en quelques secondes).
 
 Le job Spark tourne dans Docker : pour le modifier, éditer `spark/spark_job.py` puis relancer le service.
 

@@ -113,6 +113,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Cassandra: ouvrir l'interface web",
+      "type": "shell",
+      "command": "powershell -NoProfile -Command \"Start-Process 'http://localhost:8091'\"",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
       "label": "Kafka: lister les topics",
       "type": "shell",
       "command": "docker exec bigdata-neuf-2026-kafka-1 kafka-topics --bootstrap-server localhost:9092 --list",

@@ -38,6 +38,7 @@ Le service `cassandra-init` attend que Cassandra soit prêt, puis crée automati
 | Keyspace | `peage` |
 | Volume persistant | `bigdata-neuf-2026_cassandra-data` |
 | Mémoire | heap 512 Mo (environ 1 Go de RAM au total) |
+| Interface web | http://localhost:8091 (service `cassandra-web`, lecture seule) |
 
 ## 2. Modèle de données
 
@@ -92,6 +93,24 @@ Le script `spark/cassandra_backfill.py` lit Odoo en JSON-RPC (sans le modifier) 
 Retirer `CASSANDRA_HOST` de l'environnement de `spark-job` (ou ajouter `CASSANDRA_ENABLED=0`) et ne pas démarrer le service `cassandra`. Le pipeline Kafka/Spark/Odoo/ELK reste inchangé.
 
 ## 4. Vérifier
+
+### Interface web : Cassandra Web (http://localhost:8091)
+
+Cassandra n'a **pas d'interface web native** (contrairement à Kibana, Kafka UI ou Spark UI). Le projet ajoute donc le service **Cassandra Web** (`ipushc/cassandra-web`), accessible sur **http://localhost:8091**.
+
+- Cliquer sur **Cassandra-Web** pour entrer dans l'interface.
+- Dans le menu de gauche, ouvrir le keyspace **peage** puis une table (`passages_par_gare`, `trafic_horaire` ou `alertes_par_carte`).
+- La vue « rows » affiche les lignes (50 par page) ; les boutons `columns`, `definition`, `find` et `export` permettent d'explorer les colonnes, le schéma CQL, de filtrer ou d'exporter.
+- L'interface est en **lecture seule** (`READ_ONLY=true`) : aucun bouton d'édition, de suppression ou de troncature, pour protéger les données pendant la démonstration. Pour les requêtes CQL libres, utiliser `cqlsh` (ci-dessous).
+
+```powershell
+# Vérifier que l'interface répond ({"readonly":true})
+curl.exe -s http://localhost:8091/readonly
+```
+
+> Cassandra Web est un outil tiers (Go + Vue.js), sans interface officielle Apache ; il est testé ici avec Cassandra 4.1 sur les trois tables du keyspace `peage`. En cas de redémarrage de Docker, le service redémarre automatiquement ; s'il ne retrouve pas Cassandra, le relancer avec `docker compose -f docker-compose.yaml up -d cassandra-web`.
+
+### En ligne de commande (cqlsh)
 
 ```powershell
 # État du nœud (UN = Up Normal)
@@ -148,7 +167,7 @@ Phrase type :
 
 | Fichier | Rôle |
 |---|---|
-| `docker-compose.yaml` | Services `cassandra`, `cassandra-init` et variables Cassandra du job Spark |
+| `docker-compose.yaml` | Services `cassandra`, `cassandra-init`, `cassandra-web` et variables Cassandra du job Spark |
 | `cassandra/init.cql` | Keyspace `peage` et tables |
 | `cassandra/init.sh` | Attente de Cassandra puis application du schéma |
 | `spark/spark_job.py` | Écriture temps réel dans Cassandra |

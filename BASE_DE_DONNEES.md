@@ -182,6 +182,9 @@ Alimentation :
 
 Vérifier :
 
+- **Interface web** (lecture seule) : http://localhost:8091 — ouvrir le keyspace `peage` puis `passages_par_gare`, `trafic_horaire` ou `alertes_par_carte` ;
+- **En ligne de commande** :
+
 ```powershell
 docker exec bigdata-neuf-2026-cassandra-1 cqlsh -e "SELECT count(*) FROM peage.passages_par_gare; SELECT count(*) FROM peage.trafic_horaire; SELECT count(*) FROM peage.alertes_par_carte;"
 ```

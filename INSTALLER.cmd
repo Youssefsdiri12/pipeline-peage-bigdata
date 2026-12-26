@@ -29,6 +29,7 @@ echo Kibana : http://localhost:5601
 echo Elasticsearch : http://localhost:9200
 echo Kafka UI : http://localhost:8090
 echo Cassandra : 127.0.0.1:9042 (cqlsh dans le conteneur bigdata-neuf-2026-cassandra-1)
+echo Cassandra Web (lecture seule) : http://localhost:8091
 echo Spark UI (job continu) : http://localhost:4040
 echo JupyterLab : http://localhost:8888
 echo Spark UI (notebook) : http://localhost:4041

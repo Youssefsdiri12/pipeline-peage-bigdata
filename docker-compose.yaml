@@ -86,6 +86,25 @@ services:
     entrypoint: ["bash", "/schema/init.sh"]
     restart: "no"
 
+  cassandra-web:
+    image: ipushc/cassandra-web
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8091:80
+    environment:
+      HOST_PORT: ":80"
+      READ_ONLY: "true"
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: "9042"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
   spark-job:
     image: jupyter/pyspark-notebook:spark-3.3.0
     user: root
